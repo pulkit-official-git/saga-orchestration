@@ -17,6 +17,7 @@ public class Inventory {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
+    @Column(nullable = false, unique = true)
     private UUID orderId;
     private String productId;
     private Integer allocatedQuantity;

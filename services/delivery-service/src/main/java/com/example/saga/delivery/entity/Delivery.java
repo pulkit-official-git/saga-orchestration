@@ -17,6 +17,7 @@ public class Delivery {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
+    @Column(nullable = false, unique = true)
     private UUID orderId;
     private String address;
     private String status;

@@ -25,6 +25,8 @@ public class Order {
 
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
+    @Column(length = 40)
+    private String stage;
     private String message;
     @Version
     private Long version;
