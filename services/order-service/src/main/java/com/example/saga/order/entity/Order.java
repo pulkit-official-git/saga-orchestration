@@ -26,4 +26,6 @@ public class Order {
     @Enumerated(EnumType.STRING)
     private OrderStatus status;
     private String message;
+    @Version
+    private Long version;
 }

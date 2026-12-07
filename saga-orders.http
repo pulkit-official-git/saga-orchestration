@@ -1,0 +1,13 @@
+###1 Valid (250.0)
+POST http://localhost:8081/orders
+Content-Type: application/json
+
+{"productId": "PROD-101","quantity": 1,"amount": 250.0,
+  "address": "123 st"
+}
+
+###2 invalid order (-50.)
+POST http://localhost:8081/orders
+Content-Type: application/json
+
+{"productId": "PROD-102","quantity": 1,"amount": -50.0,"address": "123 st"}

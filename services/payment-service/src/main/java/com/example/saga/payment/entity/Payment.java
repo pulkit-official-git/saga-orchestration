@@ -17,6 +17,7 @@ public class Payment {
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private UUID id;
+    @Column(nullable = false,unique = true)
     private UUID orderId;
     private Double amount;
     private String status;

@@ -10,7 +10,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+@Transactional
 @Service
 @RequiredArgsConstructor
 public class PaymentService {
@@ -19,7 +21,8 @@ public class PaymentService {
 
     @KafkaListener(topics = "payment-requests", groupId = "payment-group")
     public void processPayment(PaymentRequestEvent event) {
-        boolean isSuccess = event.getAmount() <= 1000;
+        if(paymentRepository.findByOrderId(event.getOrderId())!=null)return;
+        boolean isSuccess = event.getAmount() !=null && event.getAmount() >0 &&event.getAmount() <= 1000;
         
         Payment payment = Payment.builder()
                 .orderId(event.getOrderId())
@@ -37,7 +40,7 @@ public class PaymentService {
     @KafkaListener(topics = "payment-cancels", groupId = "payment-group")
     public void cancelPayment(PaymentCancelEvent event) {
         Payment payment = paymentRepository.findByOrderId(event.getOrderId());
-        if (payment != null) {
+        if (payment != null && "APPROVED".equals(payment.getStatus())) {
             payment.setStatus("REFUNDED");
             paymentRepository.save(payment);
             System.out.println("Payment refunded for order: " + event.getOrderId());

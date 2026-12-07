@@ -8,6 +8,9 @@ import com.example.saga.order.entity.Order;
 import com.example.saga.order.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 @Service
 @RequiredArgsConstructor
@@ -15,6 +18,7 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final KafkaOrderProducer kafkaProducer;
 
+    @Transactional
     public OrderResponseDto createOrder(OrderRequestDto request) {
         Order order = Order.builder()
                 .productId(request.getProductId())
@@ -25,10 +29,16 @@ public class OrderService {
                 .message("Order created, initiating payment...")
                 .build();
         
-        order = orderRepository.save(order);
+        Order saved = orderRepository.save(order);
 
-        kafkaProducer.sendPaymentRequest(new PaymentRequestEvent(order.getId(), order.getAmount()));
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                kafkaProducer.sendPaymentRequest(new PaymentRequestEvent(saved.getId(), saved.getAmount()));
+            }
+        });
 
-        return new OrderResponseDto(order.getId(), order.getStatus(), order.getMessage());
+
+        return new OrderResponseDto(saved.getId(), saved.getStatus(), saved.getMessage());
     }
 }

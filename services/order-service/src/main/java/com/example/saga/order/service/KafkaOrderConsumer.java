@@ -7,8 +7,11 @@ import com.example.saga.order.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.Optional;
 
+@Transactional
 @Service
 @RequiredArgsConstructor
 public class KafkaOrderConsumer {
@@ -20,6 +23,7 @@ public class KafkaOrderConsumer {
         Optional<Order> orderOpt = orderRepository.findById(event.getOrderId());
         if (orderOpt.isPresent()) {
             Order order = orderOpt.get();
+            if(order.getStatus() != OrderStatus.PENDING)return;
             if (event.getStatus() == PaymentStatus.SUCCESS) {
                 order.setMessage("Payment successful. Requesting inventory...");
                 orderRepository.save(order);
@@ -37,6 +41,7 @@ public class KafkaOrderConsumer {
         Optional<Order> orderOpt = orderRepository.findById(event.getOrderId());
         if (orderOpt.isPresent()) {
             Order order = orderOpt.get();
+            if(order.getStatus() != OrderStatus.PENDING)return;
             if (event.getStatus() == InventoryStatus.SUCCESS) {
                 order.setMessage("Inventory reserved. Arranging delivery...");
                 orderRepository.save(order);
@@ -55,6 +60,7 @@ public class KafkaOrderConsumer {
         Optional<Order> orderOpt = orderRepository.findById(event.getOrderId());
         if (orderOpt.isPresent()) {
             Order order = orderOpt.get();
+            if(order.getStatus() != OrderStatus.PENDING)return;
             if (event.getStatus() == DeliveryStatus.SUCCESS) {
                 order.setStatus(OrderStatus.COMPLETED);
                 order.setMessage("Order completed successfully.");
